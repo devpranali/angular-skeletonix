@@ -1,0 +1,177 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { injectSkeletonState, provideSkeleton, SKELETON_IMPORTS } from '../../src';
+
+function render<T>(component: new () => T) {
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  TestBed.tick(); // runs afterNextRender, i.e. the content classification
+  return { fixture, el: fixture.nativeElement as HTMLElement };
+}
+
+@Component({
+  imports: [SKELETON_IMPORTS],
+  template: `
+    <article id="card" [skeleton]="loading()" [skeletonOptions]="options()">
+      <img src="" alt="" />
+      <h3>Ada Lovelace</h3>
+      <p>Wrote the first algorithm.</p>
+      <button type="button">Follow</button>
+      <input type="checkbox" />
+    </article>
+  `,
+})
+class DirectiveHost {
+  loading = signal(true);
+  options = signal<Record<string, unknown> | null>(null);
+}
+
+describe('[skeleton]', () => {
+  it('marks the element as a loading skeleton', () => {
+    const { el } = render(DirectiveHost);
+    const card = el.querySelector('#card')!;
+    expect([...card.classList]).toEqual(expect.arrayContaining(['skx-loading', 'skx-v-shimmer', 'skx-animate']));
+    expect(card.getAttribute('aria-busy')).toBe('true');
+    expect(card.hasAttribute('inert')).toBe(true);
+    expect((card as HTMLElement).style.getPropertyValue('--skx-delay')).toBe('0s');
+  });
+
+  it('classifies the content like react-skeletonix', () => {
+    const { el } = render(DirectiveHost);
+    const card = el.querySelector('#card')!;
+    expect(card.hasAttribute('data-skx-ready')).toBe(true);
+    expect(card.querySelector('h3')!.getAttribute('data-skx')).toBe('t');
+    expect(card.querySelector('p')!.getAttribute('data-skx')).toBe('t');
+    expect(card.querySelector('button')!.getAttribute('data-skx')).toBe('b');
+    expect(card.querySelector('img')!.getAttribute('data-skx')).toBe('i');
+    expect(card.querySelector('input')!.getAttribute('data-skx')).toBe('c');
+  });
+
+  it('removes everything it added when loading ends', () => {
+    const { fixture, el } = render(DirectiveHost);
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    const card = el.querySelector('#card')!;
+    expect(card.className).toBe('');
+    expect(card.hasAttribute('aria-busy')).toBe(false);
+    expect(card.hasAttribute('inert')).toBe(false);
+    expect(card.hasAttribute('data-skx-ready')).toBe(false);
+    expect(card.querySelectorAll('[data-skx]').length).toBe(0);
+    expect((card as HTMLElement).getAttribute('style') ?? '').toBe('');
+  });
+
+  it('applies options as classes and CSS variables', () => {
+    const { fixture, el } = render(DirectiveHost);
+    fixture.componentInstance.options.set({ variant: 'pulse', surfaces: 'outlined', duration: 2, animate: false, exceptTags: ['button'] });
+    fixture.detectChanges();
+    TestBed.tick();
+    const card = el.querySelector('#card') as HTMLElement;
+    expect(card.classList.contains('skx-v-pulse')).toBe(true);
+    expect(card.classList.contains('skx-v-shimmer')).toBe(false);
+    expect(card.classList.contains('skx-surfaces-outlined')).toBe(true);
+    expect(card.classList.contains('skx-animate')).toBe(false);
+    expect(card.style.getPropertyValue('--skx-duration')).toBe('2s');
+    expect(card.querySelector('button')!.getAttribute('data-skeleton')).toBe('keep');
+  });
+});
+
+@Component({
+  imports: [SKELETON_IMPORTS],
+  providers: [provideSkeleton({ variant: 'wave', colorScheme: 'dark' })],
+  template: `<section id="themed" [skeleton]="true" [skeletonOptions]="{ colorScheme: 'light' }"><p>Text</p></section>`,
+})
+class ThemedHost {}
+
+describe('provideSkeleton', () => {
+  it('sets defaults that per-skeleton options override', () => {
+    const { el } = render(ThemedHost);
+    const section = el.querySelector('#themed')!;
+    expect(section.classList.contains('skx-v-wave')).toBe(true);
+    expect(section.classList.contains('skx-scheme-dark')).toBe(false);
+  });
+});
+
+interface User {
+  name: string;
+}
+
+@Component({
+  imports: [SKELETON_IMPORTS],
+  template: `
+    <table>
+      <tbody>
+        <tr *skeletonFor="let user of users(); loading: loading(); count: 3; let i = index">
+          <td>{{ user?.name ?? 'Loading name' }}</td>
+          <td>{{ i }}</td>
+        </tr>
+      </tbody>
+    </table>
+  `,
+})
+class ListHost {
+  loading = signal(true);
+  users = signal<User[]>([]);
+}
+
+describe('*skeletonFor', () => {
+  it('renders count skeleton rows while loading, with staggered delays', () => {
+    const { el } = render(ListHost);
+    const rows = el.querySelectorAll('tbody > tr');
+    expect(rows.length).toBe(3);
+    rows.forEach((row) => expect(row.classList.contains('skx-loading')).toBe(true));
+    expect((rows[2] as HTMLElement).style.getPropertyValue('--skx-delay')).toBe('0.2s');
+    expect(rows[0].textContent).toContain('Loading name');
+  });
+
+  it('reuses the rows for the loaded items and removes the extra ones', () => {
+    const { fixture, el } = render(ListHost);
+    const firstRow = el.querySelector('tbody > tr');
+    fixture.componentInstance.users.set([{ name: 'Ada' }, { name: 'Grace' }]);
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    const rows = el.querySelectorAll('tbody > tr');
+    expect(rows.length).toBe(2);
+    expect(rows[0]).toBe(firstRow);
+    expect(rows[0].classList.contains('skx-loading')).toBe(false);
+    expect(rows[1].textContent).toContain('Grace');
+  });
+});
+
+@Component({
+  selector: 'skx-test-name',
+  template: `<span id="name">{{ loading() ? 'Placeholder name' : 'Ada' }}</span>`,
+})
+class NameComponent {
+  readonly loading = injectSkeletonState();
+}
+
+@Component({
+  imports: [SKELETON_IMPORTS, NameComponent],
+  template: `
+    <skx-skeleton [loading]="loading()" surfaces="visible">
+      <skx-test-name />
+      <skx-keep><span id="kept">Kept</span></skx-keep>
+    </skx-skeleton>
+  `,
+})
+class WrapperHost {
+  loading = signal(true);
+}
+
+describe('<skx-skeleton>', () => {
+  it('wraps components without adding a box and exposes the loading state', () => {
+    const { fixture, el } = render(WrapperHost);
+    const host = el.querySelector('skx-skeleton') as HTMLElement;
+    expect(host.style.display).toBe('contents');
+    expect(host.classList.contains('skx-wrapper')).toBe(true);
+    expect(host.classList.contains('skx-surfaces-visible')).toBe(true);
+    expect(el.querySelector('#name')!.textContent).toBe('Placeholder name');
+    expect(el.querySelector('skx-keep')!.getAttribute('data-skeleton')).toBe('keep');
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    expect(host.classList.contains('skx-loading')).toBe(false);
+    expect(el.querySelector('#name')!.textContent).toBe('Ada');
+  });
+});
