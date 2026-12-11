@@ -2,7 +2,7 @@
 
 ## 1.0.0 (unreleased)
 
-First release, with the same engine and stylesheet as react-skeletonix 2.1.0.
+First release, with the same engine and stylesheet as react-skeletonix 2.1.0, plus its unreleased fixes: `<progress>` / `<meter>` bars, textarea resize grips and checked radio marks no longer show through the skeleton.
 
 ### Added
 - `[skeleton]` directive: an element becomes its own skeleton while loading.
