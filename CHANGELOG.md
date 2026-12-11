@@ -12,3 +12,6 @@ First release, with the same engine and stylesheet as react-skeletonix 2.1.0, pl
 - `<skx-keep>`, `<skx-ignore>`, `<skx-unite>`, `<skx-skeleton-scope>` and `injectSkeletonState()`.
 - Options: `variant`, `animate`, `duration`, `stagger`, `lazy`, `fillEmpty`, `baseColor`, `highlightColor`, `colorScheme`,
   `surfaces`, `borderRadius`, `circle`, `container`, `randomWidth`, `excludeSelector`, `exceptTags`, `exceptTagGroups`.
+- Adaptive colours: with `surfaces: 'visible'`, coloured surfaces (a blue chat bubble) and surfaces close to the skeleton
+  grey get skeleton colours derived from their own background.
+- SVG charts keep their shape: bars, lines and labels of a large SVG are drawn in the skeleton colour instead of one block.
