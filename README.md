@@ -1,61 +1,99 @@
 # angular-skeletonix
 
-**Automatic skeleton loaders for Angular.** Mark any element or component as loading and its skeleton is generated from its own markup: text becomes lines, images and buttons become blocks, and the layout stays identical, so nothing moves when the data arrives.
+[![npm version](https://img.shields.io/npm/v/angular-skeletonix.svg?style=flat-square)](https://www.npmjs.com/package/angular-skeletonix)
+[![npm downloads](https://img.shields.io/npm/dm/angular-skeletonix.svg?style=flat-square)](https://www.npmjs.com/package/angular-skeletonix)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+[![Angular](https://img.shields.io/badge/Angular-19%2B-dd0031.svg?style=flat-square)](https://angular.dev)
 
-- **Zero config**: no hand-made placeholder components to keep in sync with the real UI
-- **Standalone & signals**: Angular 19+, no NgModule
-- **Lists and tables**: `*skeletonFor` renders skeleton rows without wrapper elements, so `<tbody>` stays valid
-- **Shimmer, pulse, wave and blink** animations, light / dark / auto colour schemes
-- **SSR ready** and accessible (`aria-busy`, `inert`, reduced motion)
-- Same engine and stylesheet as [react-skeletonix](https://www.npmjs.com/package/react-skeletonix)
+**[👉 Full Documentation & Live Examples](https://doc.react-skeletonix.devpranali.com/angular)**
 
-Docs: https://doc.react-skeletonix.devpranali.com/angular
+**Wrap any component and get its skeleton automatically.** `angular-skeletonix` masks your *real* UI while it loads: text becomes grey lines, images, buttons and inputs become blocks, and the layout stays exactly the same. No separate skeleton components to design or keep in sync.
 
-## Install
+- 🧠 **Automatic**: works on plain HTML, your own components (including `OnPush` and nested components) and third-party components
+- 🏷️ **Static UI stays visible**: labels, headings and buttons stay readable; only the values waiting for data become skeleton (`dynamic`, on by default)
+- 🧩 **Built for complex UIs**: paragraphs become separate lines, empty fields still show a line, tables, forms, SVG and canvas charts, overlays and nested skeletons
+- 📐 **Layout-safe**: no size or display changes; `<skx-skeleton>` is `display: contents` and `*skeletonFor` adds no wrapper, so `<tbody>` stays valid
+- 🎨 **Themeable**: shimmer, pulse, wave, blink or static; light/dark/auto colours; coloured surfaces get matching skeleton colours
+- ♿ **Accessible**: loading content is `inert` and `aria-busy`, and respects `prefers-reduced-motion`
+- ⚡ **Modern Angular**: standalone, signals, zoneless or zone.js, SSR and hydration; Angular 19+, no dependencies besides Angular
+
+Same engine and stylesheet as [react-skeletonix](https://www.npmjs.com/package/react-skeletonix), so a screen looks the same in both.
+
+## Installation
 
 ```bash
 npm install angular-skeletonix
 ```
 
-Add the stylesheet once, in `angular.json` (`projects.<app>.architect.build.options.styles`):
-
-```json
-"styles": ["node_modules/angular-skeletonix/style.css", "src/styles.css"]
-```
-
-or in your global `styles.css`:
+Add the stylesheet once, in your global `styles.css`:
 
 ```css
 @import 'angular-skeletonix/style.css';
 ```
 
-## Usage
+or in `angular.json` (`projects.<app>.architect.build.options.styles`):
 
-### One element: `[skeleton]`
+```json
+"styles": ["node_modules/angular-skeletonix/style.css", "src/styles.css"]
+```
+
+## Quick start: wrap your components
 
 ```ts
 import { Component, signal } from '@angular/core';
-import { SkeletonDirective } from 'angular-skeletonix';
+import { SKELETON_IMPORTS } from 'angular-skeletonix';
 
 @Component({
-  selector: 'app-profile',
-  imports: [SkeletonDirective],
+  selector: 'app-account',
+  imports: [SKELETON_IMPORTS, UserCard, OrderSummary],
   template: `
-    <article class="card" [skeleton]="loading()">
-      <img [src]="user()?.avatar" alt="" class="avatar" />
-      <h3>{{ user()?.name }}</h3>
-      <p>{{ user()?.bio }}</p>
-      <button type="button">Follow</button>
-    </article>
+    <skx-skeleton [loading]="loading()">
+      <app-user-card [user]="user()" />
+      <app-order-summary [order]="order()" />
+    </skx-skeleton>
   `,
 })
-export class ProfileComponent {
-  loading = signal(true);
-  user = signal<User | null>(null);
+export class AccountPage {
+  readonly loading = signal(true);
+  readonly user = signal<User | undefined>(undefined);
+  readonly order = signal<Order | undefined>(undefined);
 }
 ```
 
-While `loading` is `true` the card is drawn as its own skeleton. Empty text such as `{{ user()?.name }}` before the data arrives still gets a line.
+While `loading` is `true`, `UserCard` and `OrderSummary` are rendered with their real layout and every value becomes a skeleton block. Your components need no changes: they render empty bindings such as `{{ user()?.name }}` while the data is `undefined`, and each empty value still gets a line. When `loading` is `false`, everything the skeleton added is removed.
+
+`<skx-skeleton>` has no box of its own (`display: contents`), so the wrapped components stay direct items of your grid or flex layout.
+
+### Data from an API
+
+Bind `loading` to the request state and pass the data as it is (`undefined` while loading):
+
+```ts
+// HttpClient + toSignal (any Angular version)
+readonly user = toSignal(inject(HttpClient).get<User>('/api/users/42'));
+readonly loading = computed(() => this.user() === undefined);
+// <skx-skeleton [loading]="loading()"><app-user-card [user]="user()" /></skx-skeleton>
+
+// httpResource (Angular 19.2+): refetches when id() changes
+readonly product = httpResource<Product>(() => `/api/products/${this.id()}`);
+// <skx-skeleton [loading]="product.isLoading()"><app-product-view [product]="product.value()" /></skx-skeleton>
+
+// Lists
+// <tr *skeletonFor="let u of users.value(); loading: users.isLoading(); count: 6">…</tr>
+```
+
+On an error, turn `loading` off and show your error UI. More patterns (RxJS, stores): [Load data from an API](https://doc.react-skeletonix.devpranali.com/angular/guides#api-data).
+
+### One element: `[skeleton]`
+
+```html
+<article class="card" [skeleton]="loading()">
+  <img [src]="user()?.avatar" alt="" class="avatar" />
+  <h3>{{ user()?.name }}</h3>
+  <p>{{ user()?.bio }}</p>
+  <button type="button">Follow</button>
+</article>
+```
 
 Options go in `skeletonOptions`:
 
@@ -63,18 +101,9 @@ Options go in `skeletonOptions`:
 <article [skeleton]="loading()" [skeletonOptions]="{ variant: 'pulse', surfaces: 'outlined' }">…</article>
 ```
 
-### Any content: `<skx-skeleton>`
+> **Tip:** an element with no text and no size has nothing to show. Empty text elements get a line automatically (`fillEmpty`); give other empty placeholders a size (`width`/`height`).
 
-Wraps several elements or your own components. It renders no box of its own (`display: contents`).
-
-```html
-<skx-skeleton [loading]="loading()" variant="wave" surfaces="outlined">
-  <app-user-card [user]="user()" />
-  <app-stats [stats]="stats()" />
-</skx-skeleton>
-```
-
-### Lists and tables: `*skeletonFor`
+## Lists and tables: `*skeletonFor`
 
 ```html
 <tbody>
@@ -85,35 +114,21 @@ Wraps several elements or your own components. It renders no box of its own (`di
 </tbody>
 ```
 
-While loading, `count` rows are rendered with `null` (or `placeholder: …`) as the item; afterwards one row per item. The same rows are reused when the data arrives.
+While loading, `count` rows are rendered with `null` (or `placeholder`) as the item; afterwards one row per item. The rows are reused when the data arrives, and no wrapper element is added.
 
-| Microsyntax key | Input | Default | |
-| --- | --- | --- | --- |
-| `of` | `skeletonForOf` | | Items once loaded (array or single item) |
+| Microsyntax key | Input | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `of` | `skeletonForOf` | | Items once loaded (array or a single item) |
 | `loading` | `skeletonForLoading` | `false` | Show skeleton rows |
 | `count` | `skeletonForCount` | `1` | Number of skeleton rows |
 | `placeholder` | `skeletonForPlaceholder` | `null` | Item passed to the template while loading |
 | `options` | `skeletonForOptions` | | Skeleton options |
 
-The template context also has `index` and `loading`.
+The template context also has `index` and `loading`. Rows are drawn from placeholder data, so they are always fully skeleton (`dynamic` does not apply unless their own `options` set it).
 
-### App-wide defaults: `provideSkeleton()`
+## Static UI stays visible: `dynamic`
 
-Like react-skeletonix's `<SkeletonTheme>`:
-
-```ts
-bootstrapApplication(App, {
-  providers: [provideSkeleton({ variant: 'pulse', surfaces: 'outlined', colorScheme: 'auto' })],
-});
-```
-
-It also works in a component's `providers`; nested providers are merged.
-
-### Static UI stays visible (`dynamic`, on by default)
-
-Only content that is still waiting for data becomes a skeleton. While loading, your bindings render empty, so
-angular-skeletonix can tell what is static: labels, legends, headings, button captions, icons and images with a source
-stay visible; empty values, form fields, toggles, charts and images without a source are drawn as skeleton.
+On by default. While loading, your bindings render empty, so angular-skeletonix can tell what is static: labels, legends, headings, button captions, icons and images with a source stay visible; empty values, form fields, toggles, charts and images without a source become skeleton.
 
 ```html
 <form [skeleton]="loading()">
@@ -123,86 +138,222 @@ stay visible; empty values, form fields, toggles, charts and images without a so
 </form>
 ```
 
-- Text that is placeholder data, or mixes data with fixed words (`{{ count }} reviews`), needs
-  `data-skeleton="dynamic"` so it is drawn as skeleton.
-- `*skeletonFor` rows are data, so they are always fully drawn (unless their own `options` set `dynamic: true`).
-- `dynamic: false` draws everything, including static text.
+- Text that is placeholder data, or mixes data with fixed words (`{{ count }} reviews`), needs `data-skeleton="dynamic"` so it is drawn as skeleton.
+- `[skeletonOptions]="{ dynamic: false }"` draws everything, including static text (like react-skeletonix 2.x).
 
-### Coloured surfaces and charts
+## How blocks are chosen
 
-With `surfaces: 'visible'`, cards and bubbles keep their background. A coloured surface (a blue chat bubble) or one
-close to the skeleton grey gets skeleton colours derived from its own background, so the bars on a blue bubble are a
-lighter blue instead of grey. Neutral white or dark cards keep the default colours.
+| Element | While loading |
+| :--- | :--- |
+| Text: `p`, `h1`–`h6`, `label`, and any element that only contains text (`<div>John</div>`, `<a>`, `<td>`, `<span>`) | One rounded bar per line of text |
+| Text mixed with inline elements: `<div>12 items <svg/></div>`, `<span>$<b>9</b>.99</span>` | One text line |
+| Text next to form fields or blocks: `<label>Name <input/></label>` | A bar behind the text only; the field gets its own shape |
+| Empty text while data is undefined: `<h3>{{ user?.name }}</h3>`, `<td></td>` | Still one line (see `fillEmpty`) |
+| `img`, `svg`, `input`, `textarea`, `select`, `button` | A block of the same size and shape |
+| `video`, `canvas`, `iframe`, checkboxes, radios, sliders, colour/file inputs, `progress`, `meter` | A solid block covering the element (native controls hidden) |
+| Large SVG charts (80×60 px or more, three or more shapes) | Bars, lines and labels keep their geometry in the skeleton colour |
+| Empty elements with a size (an avatar `div`, a toggle track) | A block; your `border-radius` is kept |
+| Blocks that touch each other (menu items, segmented buttons) | Separate blocks with a small gap; layout unchanged |
+| Layout containers (cards, rows, grids, tables) | Invisible background/border; layout unchanged (see `surfaces`) |
 
-A large SVG with several shapes (at least 80×60 px, three or more shapes) is treated as a chart: its bars, lines and
-labels keep their geometry in the skeleton colour and the chart pulses. Small icons are still one block; add
-`data-skeleton="block"` to an SVG to force a block.
+### Card surfaces
 
-### Controlling what is drawn
+By default only the content is drawn, and cards, columns and panels around it become invisible. Use `surfaces` to keep them:
 
 ```html
-<skx-skeleton [loading]="loading()">
-  <skx-keep><span class="badge">New</span></skx-keep>      <!-- shown as is -->
-  <skx-ignore><app-tooltip /></skx-ignore>                 <!-- hidden, keeps its space -->
-  <skx-unite><h3>Title</h3><p>Subtitle</p></skx-unite>    <!-- each child: one block -->
+<skx-skeleton [loading]="loading()" surfaces="visible">   <!-- 'hidden' | 'outlined' | 'visible' -->
+  <app-kanban-board />
 </skx-skeleton>
 ```
 
-Or with attributes and classes: `data-skeleton="keep | ignore | unite | block | line"`, `.not-skeleton`, and the shape classes `sk-block`, `sk-circle`, `sk-pill`, `sk-rect`, `sk-line`.
+| `surfaces` | Cards, panels and other containers while loading |
+| :--- | :--- |
+| `'hidden'` (default) | Invisible: only the content blocks show |
+| `'outlined'` | Borders kept, backgrounds and shadows hidden (a wireframe look) |
+| `'visible'` | Background, border and shadow kept; the content inside becomes the skeleton |
 
-### Placeholder text inside your components: `injectSkeletonState()`
+With `'visible'`, a coloured surface (a blue chat bubble) gets skeleton colours derived from its own background, so the bars on it are a lighter blue instead of grey.
+
+## Controlling the output
+
+```html
+<skx-skeleton [loading]="loading()">
+  <skx-keep><app-logo /></skx-keep>                        <!-- shown as is -->
+  <skx-ignore><app-badge /></skx-ignore>                   <!-- invisible, keeps its space -->
+  <skx-unite><app-chart /></skx-unite>                     <!-- one solid block -->
+  <h2>Dashboard</h2>
+</skx-skeleton>
+```
+
+The same works without components, on any element:
+
+| Attribute / class | Effect |
+| :--- | :--- |
+| `data-skeleton="keep"` or `.not-skeleton` | Shown as is, including its children |
+| `data-skeleton="ignore"` | Hidden while loading, space kept |
+| `data-skeleton="unite"` | One solid block |
+| `data-skeleton="dynamic"` | Always drawn as skeleton (placeholder or mixed text) |
+| `data-skeleton="block"` / `.sk-block` | Force a block |
+| `data-skeleton="line"` / `.sk-line` | Force a text line |
+| `.sk-circle`, `.sk-pill`, `.sk-rect` | Force a shape |
+
+Or by selector, scoped to one skeleton (also applies inside child components):
+
+```html
+<skx-skeleton [loading]="loading()" [exceptTags]="['button']" excludeSelector=".badge">
+  <app-toolbar />
+</skx-skeleton>
+```
+
+## Complex UIs
+
+**Know you are inside a skeleton.** `injectSkeletonState()` returns a signal that is `true` while the nearest skeleton is loading, so a component can render placeholder text or skip work:
 
 ```ts
-@Component({ template: `<h3>{{ loading() ? 'Placeholder name' : user.name }}</h3>` })
-export class UserName {
+@Component({
+  selector: 'app-price',
+  template: `<strong>{{ loading() ? '$00.00' : '$' + value() }}</strong>`,
+})
+export class Price {
+  readonly value = input<number>();
   readonly loading = injectSkeletonState();
 }
 ```
 
-### Overlays and menus: `<skx-skeleton-scope>`
-
-Content attached elsewhere in the DOM (CDK overlay, dialog) can join the nearest loading skeleton:
+**Overlays, menus and dialogs** (CDK overlay, content moved to `document.body`) render outside the skeleton's DOM. Wrap their content in `<skx-skeleton-scope>` to join the nearest loading skeleton:
 
 ```html
-<skx-skeleton-scope><app-menu-items /></skx-skeleton-scope>
+<ng-template cdkConnectedOverlay …>
+  <skx-skeleton-scope><app-menu-items /></skx-skeleton-scope>
+</ng-template>
 ```
 
-### Import everything
+**Long lists.** Every animated block costs a little, so for hundreds of rows use `lazy`: only the rows on screen animate.
 
-```ts
-import { SKELETON_IMPORTS } from 'angular-skeletonix';
-
-@Component({ imports: [SKELETON_IMPORTS], … })
+```html
+<div *skeletonFor="let row of rows(); loading: loading(); count: 200; options: { lazy: true }">…</div>
 ```
 
-## Options
+**Nested skeletons.** A skeleton inside a loading skeleton is masked by the outer one, can load on its own when the outer one is done, and `injectSkeletonState()` reports `true` inside either.
+
+## API
+
+| Export | Kind | Description |
+| :--- | :--- | :--- |
+| `SkeletonComponent` | `<skx-skeleton>` | Wraps any content or components. Every option is an input. |
+| `SkeletonDirective` | `[skeleton]` | One element; options in `[skeletonOptions]`. |
+| `SkeletonForDirective` | `*skeletonFor` | Lists and table rows. |
+| `SkeletonKeep`, `SkeletonIgnore`, `SkeletonUnite` | `<skx-keep>`, `<skx-ignore>`, `<skx-unite>` | Control how their content is drawn. |
+| `SkeletonScope` | `<skx-skeleton-scope>` | Content rendered elsewhere (overlays) joins the nearest skeleton. |
+| `SKELETON_IMPORTS` | array | All of the above, for `imports: [SKELETON_IMPORTS]`. |
+| `provideSkeleton(options)` | provider | App-wide or component-wide defaults. |
+| `injectSkeletonState()` | function | `Signal<boolean>`: is the nearest skeleton loading? |
+| `SKELETON_DEFAULTS`, `SKELETON_OPTIONS`, `SKELETON_STATE` | constants / tokens | Library defaults and the DI tokens behind the provider and state. |
+
+### Options
+
+Inputs of `<skx-skeleton>`, keys of `[skeletonOptions]`, `*skeletonFor`'s `options` and `provideSkeleton()`.
 
 | Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `variant` | `'shimmer' \| 'pulse' \| 'wave' \| 'blink' \| 'none'` | `'shimmer'` | Animation style |
-| `animate` | `boolean` | `true` | `false` renders static blocks |
-| `duration` | `number` | `1.5` | Animation length in seconds |
-| `stagger` | `boolean \| number` | `true` | Delay between copies (`true` = 0.1s) |
-| `lazy` | `boolean` | `false` | Only animate copies in the viewport |
-| `dynamic` | `boolean` | `true` | Only draw content waiting for data; static labels and captions stay visible |
-| `fillEmpty` | `boolean` | `true` | Show a line for empty text elements |
-| `baseColor` | `string` | `#f0f0f0` | Block colour |
-| `highlightColor` | `string` | `#fcfcfc` | Shimmer / wave highlight colour |
-| `colorScheme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Default colours; `auto` follows the OS |
-| `surfaces` | `'hidden' \| 'outlined' \| 'visible'` | `'hidden'` | Keep the borders or the whole surface of cards and panels |
-| `borderRadius` | `number \| string` | `4px` | Radius of text lines |
-| `circle` | `boolean` | `false` | Render every block as a circle |
-| `container` | `boolean` | `false` | Render each root as one solid block |
-| `randomWidth` | `boolean \| [min, max]` | `false` | Vary text line widths |
-| `excludeSelector` | `string` | | Hide matching elements (space kept) |
-| `exceptTags` | `string[]` | | Tags shown as is, e.g. `['button']` |
-| `exceptTagGroups` | `HtmlTagGroup[]` | | Tag groups shown as is, e.g. `['MEDIA_TAGS']` |
+| :--- | :--- | :--- | :--- |
+| **`loading`** | `boolean` | required | `<skx-skeleton>` only: show the skeleton (`true`) or the real content. |
+| `variant` | `'shimmer' \| 'pulse' \| 'wave' \| 'blink' \| 'none'` | `'shimmer'` | Animation style. |
+| `animate` | `boolean` | `true` | `false` renders static blocks. |
+| `duration` | `number` | `1.5` | Animation length in seconds. |
+| `stagger` | `boolean \| number` | `true` | Delay between list rows (`true` = `0.1`s). |
+| `lazy` | `boolean` | `false` | Only animate the rows that are in the viewport. |
+| `dynamic` | `boolean` | `true` | Only draw content waiting for data; static labels and captions stay visible. |
+| `fillEmpty` | `boolean` | `true` | Show a line for empty text elements. |
+| `baseColor` | `string` | `#f0f0f0` | Block colour. |
+| `highlightColor` | `string` | `#fcfcfc` | Shimmer/wave highlight colour. |
+| `colorScheme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Default colours; `auto` follows the OS. |
+| `surfaces` | `'hidden' \| 'outlined' \| 'visible'` | `'hidden'` | Keep the borders or the whole surface of cards and panels. |
+| `borderRadius` | `number \| string` | `4px` | Radius of text lines. |
+| `circle` | `boolean` | `false` | Render every block as a circle. |
+| `container` | `boolean` | `false` | Render each root as one solid block. |
+| `randomWidth` | `boolean \| [min, max]` | `false` | Vary text line widths (percent, stable between renders). |
+| `excludeSelector` | `string` | | Elements hidden while loading (space kept). |
+| `exceptTags` | `string[]` | | Tags shown as is, e.g. `['button']`. |
+| `exceptTagGroups` | `HtmlTagGroup[]` | | Groups shown as is: `TEXT_TAGS`, `MEDIA_TAGS`, `FORM_TAGS`, `LIST_TAGS`, `TABLE_TAGS`, `STRUCTURE_TAGS`, `INTERACTIVE_TAGS`, `METADATA_TAGS`, `MISC_TAGS`. |
 
-CSS variables: `--skx-base-color`, `--skx-highlight-color`, `--skx-duration`, `--skx-border-radius`.
+## TypeScript
 
-## License
+Types ship with the package:
 
-MIT
+```ts
+import type {
+  SkeletonOptions,          // every option above
+  ResolvedSkeletonOptions,  // options with defaults applied
+  SkeletonVariant,          // 'shimmer' | 'pulse' | 'wave' | 'blink' | 'none'
+  SkeletonColorScheme,      // 'light' | 'dark' | 'auto'
+  SkeletonSurfaces,         // 'hidden' | 'outlined' | 'visible'
+  SkeletonState,
+  HtmlTagGroup,             // values for exceptTagGroups
+} from 'angular-skeletonix';
+```
+
+## Theming
+
+Set defaults for the whole app with `provideSkeleton()` (like react-skeletonix's `<SkeletonTheme>`):
+
+```ts
+import { provideSkeleton } from 'angular-skeletonix';
+
+bootstrapApplication(App, {
+  providers: [provideSkeleton({ colorScheme: 'auto', variant: 'wave', duration: 2 })],
+});
+```
+
+It also works in a component's `providers`; nested providers are merged, and options on a skeleton win.
+
+Or with CSS variables:
+
+```css
+:root {
+  --skx-base-color: #e5e7eb;
+  --skx-highlight-color: #f3f4f6;
+  --skx-duration: 1.2s;
+  --skx-border-radius: 6px;
+  --skx-line-gap: 0.2em; /* space between text line bars */
+}
+```
+
+## SSR and hydration
+
+Skeleton classes and attributes are rendered on the server, so the first HTML already shows the skeleton; the per-element pass runs in the browser after hydration. Works with `@angular/ssr`, prerendering, zoneless and zone.js apps, and `randomWidth` is deterministic, so there are no hydration mismatches.
+
+## Accessibility
+
+While loading, every skeleton root gets `aria-busy="true"` and `inert`: placeholder text is not announced, and nothing inside can be focused or clicked. Animations stop when the user prefers reduced motion.
+
+## Compatibility
+
+| | Supported |
+| :--- | :--- |
+| Angular | 19, 20, 21 and later (standalone components and signals) |
+| Change detection | zoneless and zone.js, `OnPush` components |
+| Rendering | browser, SSR with hydration, prerendering |
+| Browsers | all evergreen browsers |
+
+On the client, each element is classified once by a small DOM pass, so the stylesheet only needs cheap attribute rules. Server-rendered HTML shown before hydration uses CSS-only detection with `:has()` (Chrome 105+, Safari 15.4+, Firefox 121+). Per-line text bars need the `lh` unit (Chrome 109+, Safari 16.4+, Firefox 120+); older browsers show one block per paragraph. Text next to form fields is drawn with the CSS Custom Highlight API (Chrome 105+, Safari 17.2+, Firefox 140+); older browsers leave that text blank.
+
+**Known limitations**
+- Text next to form fields or blocks is drawn as a static bar: it does not shimmer.
+- Content kept with `<skx-keep>` is visible but not interactive while loading (the skeleton is `inert`).
+- Shadow DOM content (`ViewEncapsulation.ShadowDom`, web components) cannot be styled from outside.
+
+## Coming from react-skeletonix
+
+| react-skeletonix | angular-skeletonix |
+| :--- | :--- |
+| `<Skeleton loading>…</Skeleton>` | `<skx-skeleton [loading]>…</skx-skeleton>` or `[skeleton]` |
+| `<Skeleton data count>{(item) => …}</Skeleton>` | `*skeletonFor="let item of items(); loading: …; count: …"` |
+| `<SkeletonTheme>` | `provideSkeleton()` |
+| `useSkeleton()` | `injectSkeletonState()` |
+| `SkeletonKeep` / `SkeletonIgnore` / `SkeletonUnite` | `<skx-keep>` / `<skx-ignore>` / `<skx-unite>` |
+| `SkeletonScope` | `<skx-skeleton-scope>` |
+
+Options, CSS classes, `data-skeleton` attributes and CSS variables are the same. One difference: `dynamic` is on by default here.
 
 ## Development
 
@@ -213,6 +364,8 @@ npm run build      # ng-packagr -> dist/
 npm run release    # check, build and publish dist/
 ```
 
-`src/utils/marks.ts`, `src/utils/highlights.ts`, `src/constants/tags.ts` and `src/style.css` are shared with
-[react-skeletonix](https://github.com/devpranali/react-skeletonix) and must stay identical to it (apart from the log
-prefix). Change them there first, then copy them here.
+`src/utils/marks.ts`, `src/utils/highlights.ts`, `src/constants/tags.ts` and `src/style.css` are shared with [react-skeletonix](https://github.com/devpranali/react-skeletonix) and must stay identical to it (apart from the log prefix). Change them there first, then copy them here.
+
+## License
+
+MIT © Amit Kumar
