@@ -113,7 +113,7 @@ export class SkeletonPainter {
         [validSelector(o.excludeSelector), 'ignore'],
         [validSelector(tagsSelector(o.exceptTags, o.exceptTagGroups)), 'keep'],
       ],
-      { fill: o.fillEmpty },
+      { fill: o.fillEmpty, dynamic: o.dynamic },
     );
 
     if (o.animate && o.lazy) {

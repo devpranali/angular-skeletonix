@@ -37,8 +37,11 @@ describe('[skeleton]', () => {
     expect((card as HTMLElement).style.getPropertyValue('--skx-delay')).toBe('0s');
   });
 
-  it('classifies the content like react-skeletonix', () => {
-    const { el } = render(DirectiveHost);
+  it('classifies the content like react-skeletonix (dynamic: false)', () => {
+    const { fixture, el } = render(DirectiveHost);
+    fixture.componentInstance.options.set({ dynamic: false });
+    fixture.detectChanges();
+    TestBed.tick();
     const card = el.querySelector('#card')!;
     expect(card.hasAttribute('data-skx-ready')).toBe(true);
     expect(card.querySelector('h3')!.getAttribute('data-skx')).toBe('t');
@@ -83,6 +86,36 @@ describe('[skeleton]', () => {
 })
 class ThemedHost {}
 
+@Component({
+  imports: [SKELETON_IMPORTS],
+  template: `
+    <form id="profile" [skeleton]="true">
+      <fieldset>
+        <legend>Profile</legend>
+        <label id="name-label">First name <input id="name-input" [value]="name" /></label>
+        <h3 id="name-value">{{ name }}</h3>
+        <p id="placeholder" data-skeleton="dynamic">Placeholder bio</p>
+        <button id="save" type="submit">Save changes</button>
+      </fieldset>
+    </form>
+  `,
+})
+class DynamicHost {
+  name = '';
+}
+
+describe('dynamic (default true)', () => {
+  it('keeps static labels and captions visible and draws the values', () => {
+    const { el } = render(DynamicHost);
+    expect(el.querySelector('legend')!.getAttribute('data-skeleton')).toBe('keep');
+    expect(el.querySelector('#name-label')!.hasAttribute('data-skx-keep-path')).toBe(true);
+    expect(el.querySelector('#name-input')!.getAttribute('data-skx')).toBe('b');
+    expect(el.querySelector('#name-value')!.getAttribute('data-skx')).toBe('f');
+    expect(el.querySelector('#placeholder')!.getAttribute('data-skx')).toBe('t');
+    expect(el.querySelector('#save')!.getAttribute('data-skeleton')).toBe('keep');
+  });
+});
+
 describe('provideSkeleton', () => {
   it('sets defaults that per-skeleton options override', () => {
     const { el } = render(ThemedHost);
@@ -120,6 +153,8 @@ describe('*skeletonFor', () => {
     const rows = el.querySelectorAll('tbody > tr');
     expect(rows.length).toBe(3);
     rows.forEach((row) => expect(row.classList.contains('skx-loading')).toBe(true));
+    // Rows are data: their text is drawn even though dynamic is on by default.
+    expect(rows[0].querySelector('td')!.getAttribute('data-skx')).toBe('t');
     expect((rows[2] as HTMLElement).style.getPropertyValue('--skx-delay')).toBe('0.2s');
     expect(rows[0].textContent).toContain('Loading name');
   });
