@@ -43,6 +43,8 @@ export class SkeletonComponent implements SkeletonState {
   readonly container = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
   readonly randomWidth = input<boolean | [number, number]>();
   readonly fillEmpty = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  /** Only draw content still waiting for data (default `true`); static labels and captions stay visible. */
+  readonly dynamic = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
   readonly stagger = input<boolean | number>();
   readonly lazy = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
   readonly excludeSelector = input<string>();
@@ -69,6 +71,7 @@ export class SkeletonComponent implements SkeletonState {
       container: this.container(),
       randomWidth: this.randomWidth(),
       fillEmpty: this.fillEmpty(),
+      dynamic: this.dynamic(),
       stagger: this.stagger(),
       lazy: this.lazy(),
       excludeSelector: this.excludeSelector(),

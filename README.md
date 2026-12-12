@@ -109,6 +109,25 @@ bootstrapApplication(App, {
 
 It also works in a component's `providers`; nested providers are merged.
 
+### Static UI stays visible (`dynamic`, on by default)
+
+Only content that is still waiting for data becomes a skeleton. While loading, your bindings render empty, so
+angular-skeletonix can tell what is static: labels, legends, headings, button captions, icons and images with a source
+stay visible; empty values, form fields, toggles, charts and images without a source are drawn as skeleton.
+
+```html
+<form [skeleton]="loading()">
+  <label>First name <input [value]="profile()?.firstName ?? ''" /></label>   <!-- label visible, input skeleton -->
+  <h3>{{ profile()?.title }}</h3>                                         <!-- empty: skeleton line -->
+  <button type="submit">Save changes</button>                             <!-- visible -->
+</form>
+```
+
+- Text that is placeholder data, or mixes data with fixed words (`{{ count }} reviews`), needs
+  `data-skeleton="dynamic"` so it is drawn as skeleton.
+- `*skeletonFor` rows are data, so they are always fully drawn (unless their own `options` set `dynamic: true`).
+- `dynamic: false` draws everything, including static text.
+
 ### Coloured surfaces and charts
 
 With `surfaces: 'visible'`, cards and bubbles keep their background. A coloured surface (a blue chat bubble) or one
@@ -165,6 +184,7 @@ import { SKELETON_IMPORTS } from 'angular-skeletonix';
 | `duration` | `number` | `1.5` | Animation length in seconds |
 | `stagger` | `boolean \| number` | `true` | Delay between copies (`true` = 0.1s) |
 | `lazy` | `boolean` | `false` | Only animate copies in the viewport |
+| `dynamic` | `boolean` | `true` | Only draw content waiting for data; static labels and captions stay visible |
 | `fillEmpty` | `boolean` | `true` | Show a line for empty text elements |
 | `baseColor` | `string` | `#f0f0f0` | Block colour |
 | `highlightColor` | `string` | `#fcfcfc` | Shimmer / wave highlight colour |

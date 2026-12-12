@@ -35,6 +35,15 @@ export interface SkeletonOptions {
   randomWidth?: boolean | [number, number];
   /** Show a line for empty text elements (e.g. `<h3>{{ user?.name }}</h3>` before data arrives). Default `true`. */
   fillEmpty?: boolean;
+  /**
+   * Only draw content that is still waiting for data. Text that is already there
+   * while loading (labels, legends, headings, button captions), icons and images with
+   * a source stay visible; empty bindings, form fields, charts and media without a
+   * source become skeleton. Mark placeholder text with `data-skeleton="dynamic"`.
+   * `*skeletonFor` rows are always fully drawn unless their own options set it.
+   * Default `true`.
+   */
+  dynamic?: boolean;
   /** Delay between copies in seconds (`true` = 0.1s). Default `true`. */
   stagger?: boolean | number;
   /** Only animate while the skeleton is in the viewport. */
@@ -48,7 +57,7 @@ export interface SkeletonOptions {
 }
 
 export type ResolvedSkeletonOptions = SkeletonOptions &
-  Required<Pick<SkeletonOptions, 'animate' | 'variant' | 'colorScheme' | 'surfaces' | 'fillEmpty' | 'stagger' | 'lazy'>>;
+  Required<Pick<SkeletonOptions, 'animate' | 'variant' | 'colorScheme' | 'surfaces' | 'fillEmpty' | 'dynamic' | 'stagger' | 'lazy'>>;
 
 export const SKELETON_DEFAULTS: ResolvedSkeletonOptions = {
   animate: true,
@@ -56,6 +65,7 @@ export const SKELETON_DEFAULTS: ResolvedSkeletonOptions = {
   colorScheme: 'light',
   surfaces: 'hidden',
   fillEmpty: true,
+  dynamic: true,
   stagger: true,
   lazy: false,
 };

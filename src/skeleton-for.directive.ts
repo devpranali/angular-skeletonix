@@ -53,7 +53,12 @@ export class SkeletonForDirective<T> implements SkeletonState {
   private readonly injector = inject(Injector);
   private views: EmbeddedViewRef<SkeletonForContext<T>>[] = [];
 
-  readonly options = computed(() => resolveOptions(this.inherited, this.skeletonForOptions()));
+  // Rows are rendered from data (or the placeholder), so everything in them is dynamic:
+  // static-content detection only applies when these rows' own options ask for it.
+  readonly options = computed(() => ({
+    ...resolveOptions(this.inherited, this.skeletonForOptions()),
+    dynamic: this.skeletonForOptions()?.dynamic ?? false,
+  }));
   readonly active = computed(() => this.skeletonForLoading() || (this.parent?.active() ?? false));
   readonly activeOptions = computed(() => (this.skeletonForLoading() ? this.options() : (this.parent?.activeOptions() ?? null)));
 
