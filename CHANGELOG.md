@@ -15,3 +15,4 @@ First release, with the same engine and stylesheet as react-skeletonix 2.1.0, pl
 - Adaptive colours: with `surfaces: 'visible'`, coloured surfaces (a blue chat bubble) and surfaces close to the skeleton
   grey get skeleton colours derived from their own background.
 - SVG charts keep their shape: bars, lines and labels of a large SVG are drawn in the skeleton colour instead of one block.
+- Touching blocks (a menu of buttons without margins) get a small visible gap; painting only, sizes and layout are unchanged.
