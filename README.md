@@ -109,6 +109,16 @@ bootstrapApplication(App, {
 
 It also works in a component's `providers`; nested providers are merged.
 
+### Coloured surfaces and charts
+
+With `surfaces: 'visible'`, cards and bubbles keep their background. A coloured surface (a blue chat bubble) or one
+close to the skeleton grey gets skeleton colours derived from its own background, so the bars on a blue bubble are a
+lighter blue instead of grey. Neutral white or dark cards keep the default colours.
+
+A large SVG with several shapes (at least 80×60 px, three or more shapes) is treated as a chart: its bars, lines and
+labels keep their geometry in the skeleton colour and the chart pulses. Small icons are still one block; add
+`data-skeleton="block"` to an SVG to force a block.
+
 ### Controlling what is drawn
 
 ```html
