@@ -64,6 +64,26 @@ While `loading` is `true`, `UserCard` and `OrderSummary` are rendered with their
 
 `<skx-skeleton>` has no box of its own (`display: contents`), so the wrapped components stay direct items of your grid or flex layout.
 
+### Data from an API
+
+Bind `loading` to the request state and pass the data as it is (`undefined` while loading):
+
+```ts
+// HttpClient + toSignal (any Angular version)
+readonly user = toSignal(inject(HttpClient).get<User>('/api/users/42'));
+readonly loading = computed(() => this.user() === undefined);
+// <skx-skeleton [loading]="loading()"><app-user-card [user]="user()" /></skx-skeleton>
+
+// httpResource (Angular 19.2+): refetches when id() changes
+readonly product = httpResource<Product>(() => `/api/products/${this.id()}`);
+// <skx-skeleton [loading]="product.isLoading()"><app-product-view [product]="product.value()" /></skx-skeleton>
+
+// Lists
+// <tr *skeletonFor="let u of users.value(); loading: users.isLoading(); count: 6">…</tr>
+```
+
+On an error, turn `loading` off and show your error UI. More patterns (RxJS, stores): [Load data from an API](https://doc.react-skeletonix.devpranali.com/angular/guides#api-data).
+
 ### One element: `[skeleton]`
 
 ```html
