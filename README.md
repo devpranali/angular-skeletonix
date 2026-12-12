@@ -10,7 +10,7 @@
 **Wrap any component and get its skeleton automatically.** `angular-skeletonix` masks your *real* UI while it loads: text becomes grey lines, images, buttons and inputs become blocks, and the layout stays exactly the same. No separate skeleton components to design or keep in sync.
 
 - 🧠 **Automatic**: works on plain HTML, your own components (including `OnPush` and nested components) and third-party components
-- 🏷️ **Static UI stays visible**: labels, headings and buttons stay readable; only the values waiting for data become skeleton (`dynamic`, on by default)
+- 🏷️ **Static UI can stay visible**: with `dynamic: true`, labels, headings and buttons stay readable and only the values waiting for data become skeleton
 - 🧩 **Built for complex UIs**: paragraphs become separate lines, empty fields still show a line, tables, forms, SVG and canvas charts, overlays and nested skeletons
 - 📐 **Layout-safe**: no size or display changes; `<skx-skeleton>` is `display: contents` and `*skeletonFor` adds no wrapper, so `<tbody>` stays valid
 - 🎨 **Themeable**: shimmer, pulse, wave, blink or static; light/dark/auto colours; coloured surfaces get matching skeleton colours
@@ -128,10 +128,10 @@ The template context also has `index` and `loading`. Rows are drawn from placeho
 
 ## Static UI stays visible: `dynamic`
 
-On by default. While loading, your bindings render empty, so angular-skeletonix can tell what is static: labels, legends, headings, button captions, icons and images with a source stay visible; empty values, form fields, toggles, charts and images without a source become skeleton.
+Off by default, exactly like react-skeletonix: everything inside a loading skeleton is drawn. Turn it on per skeleton (`[skeletonOptions]="{ dynamic: true }"`, `[dynamic]="true"` on `<skx-skeleton>`) or for the whole app (`provideSkeleton({ dynamic: true })`). While loading, your bindings render empty, so angular-skeletonix can tell what is static: labels, legends, headings, button captions, icons and images with a source stay visible; empty values, form fields, toggles, charts and images without a source become skeleton.
 
 ```html
-<form [skeleton]="loading()">
+<form [skeleton]="loading()" [skeletonOptions]="{ dynamic: true }">
   <label>First name <input [value]="profile()?.firstName ?? ''" /></label>   <!-- label visible, input skeleton -->
   <h3>{{ profile()?.title }}</h3>                                         <!-- empty: skeleton line -->
   <button type="submit">Save changes</button>                             <!-- visible -->
@@ -139,7 +139,7 @@ On by default. While loading, your bindings render empty, so angular-skeletonix 
 ```
 
 - Text that is placeholder data, or mixes data with fixed words (`{{ count }} reviews`), needs `data-skeleton="dynamic"` so it is drawn as skeleton.
-- `[skeletonOptions]="{ dynamic: false }"` draws everything, including static text (like react-skeletonix 2.x).
+- Without `dynamic: true` (the default, `false`), everything is drawn, including static text.
 
 ## How blocks are chosen
 
@@ -262,7 +262,7 @@ Inputs of `<skx-skeleton>`, keys of `[skeletonOptions]`, `*skeletonFor`'s `optio
 | `duration` | `number` | `1.5` | Animation length in seconds. |
 | `stagger` | `boolean \| number` | `true` | Delay between list rows (`true` = `0.1`s). |
 | `lazy` | `boolean` | `false` | Only animate the rows that are in the viewport. |
-| `dynamic` | `boolean` | `true` | Only draw content waiting for data; static labels and captions stay visible. |
+| `dynamic` | `boolean` | `false` | `true`: only draw content waiting for data; static labels and captions stay visible. |
 | `fillEmpty` | `boolean` | `true` | Show a line for empty text elements. |
 | `baseColor` | `string` | `#f0f0f0` | Block colour. |
 | `highlightColor` | `string` | `#fcfcfc` | Shimmer/wave highlight colour. |
@@ -353,7 +353,7 @@ On the client, each element is classified once by a small DOM pass, so the style
 | `SkeletonKeep` / `SkeletonIgnore` / `SkeletonUnite` | `<skx-keep>` / `<skx-ignore>` / `<skx-unite>` |
 | `SkeletonScope` | `<skx-skeleton-scope>` |
 
-Options, CSS classes, `data-skeleton` attributes and CSS variables are the same. One difference: `dynamic` is on by default here.
+Options and their defaults, CSS classes, `data-skeleton` attributes and CSS variables are the same, so the same markup gets the same skeleton.
 
 ## Development
 

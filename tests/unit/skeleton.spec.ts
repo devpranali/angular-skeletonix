@@ -89,7 +89,7 @@ class ThemedHost {}
 @Component({
   imports: [SKELETON_IMPORTS],
   template: `
-    <form id="profile" [skeleton]="true">
+    <form id="profile" [skeleton]="true" [skeletonOptions]="{ dynamic: dynamic }">
       <fieldset>
         <legend>Profile</legend>
         <label id="name-label">First name <input id="name-input" [value]="name" /></label>
@@ -102,10 +102,23 @@ class ThemedHost {}
 })
 class DynamicHost {
   name = '';
+  dynamic = true;
 }
 
-describe('dynamic (default true)', () => {
-  it('keeps static labels and captions visible and draws the values', () => {
+@Component({
+  imports: [SKELETON_IMPORTS],
+  template: `<form id="plain" [skeleton]="true"><legend>Profile</legend><button id="save" type="submit">Save changes</button></form>`,
+})
+class DefaultDynamicHost {}
+
+describe('dynamic (default false, like react-skeletonix)', () => {
+  it('by default draws everything, static text included', () => {
+    const { el } = render(DefaultDynamicHost);
+    expect(el.querySelector('#save')!.getAttribute('data-skx')).toBe('b');
+    expect(el.querySelector('legend')!.getAttribute('data-skeleton')).toBeNull();
+  });
+
+  it('dynamic: true keeps static labels and captions visible and draws the values', () => {
     const { el } = render(DynamicHost);
     expect(el.querySelector('legend')!.getAttribute('data-skeleton')).toBe('keep');
     expect(el.querySelector('#name-label')!.hasAttribute('data-skx-keep-path')).toBe(true);
@@ -153,7 +166,7 @@ describe('*skeletonFor', () => {
     const rows = el.querySelectorAll('tbody > tr');
     expect(rows.length).toBe(3);
     rows.forEach((row) => expect(row.classList.contains('skx-loading')).toBe(true));
-    // Rows are data: their text is drawn even though dynamic is on by default.
+    // Rows are data: their text is drawn (dynamic never applies to placeholder rows by default).
     expect(rows[0].querySelector('td')!.getAttribute('data-skx')).toBe('t');
     expect((rows[2] as HTMLElement).style.getPropertyValue('--skx-delay')).toBe('0.2s');
     expect(rows[0].textContent).toContain('Loading name');
