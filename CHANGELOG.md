@@ -16,5 +16,5 @@ First release, with the same engine and stylesheet as react-skeletonix 2.1.0, pl
   grey get skeleton colours derived from their own background.
 - SVG charts keep their shape: bars, lines and labels of a large SVG are drawn in the skeleton colour instead of one block.
 - Touching blocks (a menu of buttons without margins) get a small visible gap; painting only, sizes and layout are unchanged.
-- `dynamic` (default `true`): only content waiting for data becomes skeleton; static labels, legends, button captions,
+- `dynamic` (default `false`, like react-skeletonix): when `true`, only content waiting for data becomes skeleton; static labels, legends, button captions,
   icons and images with a source stay visible. `data-skeleton="dynamic"` marks placeholder text as data.
