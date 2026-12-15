@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-16)
 
-First release, with the same engine and stylesheet as react-skeletonix 2.1.0, plus its unreleased fixes: `<progress>` / `<meter>` bars, textarea resize grips and checked radio marks no longer show through the skeleton.
+First release, with the same engine and stylesheet as react-skeletonix 2.2.0. Works with Angular 19 and later, with or without zone.js, and with server-side rendering and hydration.
 
 ### Added
 - `[skeleton]` directive: an element becomes its own skeleton while loading.
