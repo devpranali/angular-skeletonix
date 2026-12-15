@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Angular](https://img.shields.io/badge/Angular-19%2B-dd0031.svg?style=flat-square)](https://angular.dev)
 
-**[👉 Full Documentation & Live Examples](https://doc.react-skeletonix.devpranali.com/angular)**
+**[👉 Full Documentation & Live Examples](https://docs.skeletonix.devpranali.com/angular)**
 
 **Wrap any component and get its skeleton automatically.** `angular-skeletonix` masks your *real* UI while it loads: text becomes grey lines, images, buttons and inputs become blocks, and the layout stays exactly the same. No separate skeleton components to design or keep in sync.
 
@@ -82,7 +82,7 @@ readonly product = httpResource<Product>(() => `/api/products/${this.id()}`);
 // <tr *skeletonFor="let u of users.value(); loading: users.isLoading(); count: 6">…</tr>
 ```
 
-On an error, turn `loading` off and show your error UI. More patterns (RxJS, stores): [Load data from an API](https://doc.react-skeletonix.devpranali.com/angular/guides#api-data).
+On an error, turn `loading` off and show your error UI. More patterns (RxJS, stores): [Load data from an API](https://docs.skeletonix.devpranali.com/angular/guides#api-data).
 
 ### One element: `[skeleton]`
 
