@@ -64,6 +64,40 @@ describe('[skeleton]', () => {
     expect((card as HTMLElement).getAttribute('style') ?? '').toBe('');
   });
 
+  it('after hydration, removes what the server painted when loading ends', () => {
+    // The static attributes stand in for server-rendered HTML that Angular hydrates.
+    @Component({
+      imports: [SKELETON_IMPORTS],
+      template: `
+        <article id="card" class="skx-loading skx-v-shimmer skx-animate" aria-busy="true" inert data-skx-root [skeleton]="loading()">
+          <h3>Ada</h3>
+        </article>
+      `,
+    })
+    class Hydrated { loading = signal(true); }
+    const { fixture, el } = render(Hydrated);
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    const card = el.querySelector('#card')!;
+    expect(card.className).toBe('');
+    for (const attr of ['aria-busy', 'inert', 'data-skx-root', 'data-skx-ready']) expect(card.hasAttribute(attr)).toBe(false);
+  });
+
+  it("never removes the element's own inert or aria-busy", () => {
+    @Component({
+      imports: [SKELETON_IMPORTS],
+      template: `<article id="card" aria-busy="true" inert [skeleton]="loading()"><h3>Ada</h3></article>`,
+    })
+    class OwnAttrs { loading = signal(true); }
+    const { fixture, el } = render(OwnAttrs);
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+    const card = el.querySelector('#card')!;
+    expect(card.getAttribute('aria-busy')).toBe('true');
+    expect(card.hasAttribute('inert')).toBe(true);
+    expect(card.hasAttribute('data-skx-root')).toBe(false);
+  });
+
   it('applies options as classes and CSS variables', () => {
     const { fixture, el } = render(DirectiveHost);
     fixture.componentInstance.options.set({ variant: 'pulse', surfaces: 'outlined', duration: 2, animate: false, exceptTags: ['button'] });
