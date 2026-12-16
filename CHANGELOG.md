@@ -1,8 +1,16 @@
 # Changelog
 
-## 1.0.0 (2026-12-16)
+## 1.0.1 (2026-12-17)
 
-First release, with the same engine and stylesheet as react-skeletonix 2.2.0. Works with Angular 19 and later, with or without zone.js, and with server-side rendering and hydration.
+### Fixed
+- Server-side rendering: after hydration, the skeleton classes, `inert` and `aria-busy` that the server rendered are removed when loading ends. Before, they stayed, and `inert` left the loaded content unclickable. An element's own `inert` or `aria-busy` is still never touched.
+- Documentation links point to the new site, https://docs.skeletonix.devpranali.com/angular.
+
+Works with Angular 19 and later, with or without zone.js, and with server-side rendering and hydration.
+
+## 1.0.0 (2026-12-15)
+
+First release, with the same engine and stylesheet as react-skeletonix 2.2.0.
 
 ### Added
 - `[skeleton]` directive: an element becomes its own skeleton while loading.

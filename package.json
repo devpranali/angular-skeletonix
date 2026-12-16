@@ -1,6 +1,6 @@
 {
   "name": "angular-skeletonix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-config Angular skeleton loader. Mark any element or component as loading and angular-skeletonix turns its real layout into an animated loading placeholder: text, images, buttons and nested components included. Shimmer, pulse, wave and blink animations.",
   "keywords": [
     "angular",
