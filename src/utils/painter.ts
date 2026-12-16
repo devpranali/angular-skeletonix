@@ -45,6 +45,14 @@ export function copyVars(o: ResolvedSkeletonOptions, index: number): Record<stri
   return { ...baseVars(o), ...widthVars(o.randomWidth, index), '--skx-delay': `${+(step * index).toFixed(3)}s` };
 }
 
+/**
+ * Put on every painted root. In server-rendered HTML it tells the browser that the
+ * skeleton classes and attributes already on the element came from the server, so
+ * after hydration they are removed when loading ends (an element's own `inert` or
+ * `aria-busy` has no marker and is never touched).
+ */
+export const PAINTED_ATTR = 'data-skx-root';
+
 interface AppliedRoot {
   el: Element;
   classes: string[];
@@ -77,24 +85,26 @@ export class SkeletonPainter {
       const vars = copyVars(o, i);
       for (const el of els) {
         const record: AppliedRoot = { el, classes: [], vars: [], attrs: [] };
+        // Hydrating server-rendered HTML: what is already there was painted by the server.
+        const fromServer = el.hasAttribute(PAINTED_ATTR);
         for (const c of classes) {
-          if (!el.classList.contains(c)) {
-            this.renderer.addClass(el, c);
-            record.classes.push(c);
-          }
+          if (!el.classList.contains(c)) this.renderer.addClass(el, c);
+          else if (!fromServer) continue;
+          record.classes.push(c);
         }
         for (const [name, value] of Object.entries(vars)) {
           this.renderer.setStyle(el, name, value, RendererStyleFlags2.DashCase);
           record.vars.push(name);
         }
-        for (const [name, value] of [['aria-busy', 'true'], ['inert', '']] as const) {
-          if (!el.hasAttribute(name)) {
-            this.renderer.setAttribute(el, name, value);
-            record.attrs.push(name);
-          }
+        for (const [name, value] of [['aria-busy', 'true'], ['inert', ''], [PAINTED_ATTR, '']] as const) {
+          if (!el.hasAttribute(name)) this.renderer.setAttribute(el, name, value);
+          else if (!fromServer) continue;
+          record.attrs.push(name);
         }
+        if (fromServer && el.classList.contains('skx-animate')) this.animated.add(el);
         // Without `lazy`, animate right away (also in server-rendered HTML).
         if (o.animate && !o.lazy) this.setAnimate(el, true);
+        else if (this.animated.has(el)) this.setAnimate(el, false);
         this.applied.push(record);
       }
     });
